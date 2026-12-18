@@ -51,7 +51,7 @@ export function build() {
   const scrollFeed = (g, w, h, off, blur) => drawFeed(g, w, h, off, blur);
   const ph = phone({ w: 1.5, h: 3.15, draw: (g, w, h) => drawFeed(g, w, h, 0, 0) }); ph.position.set(-24, 0.3, -0.6); ph.rotation.y = 0.12; scene.add(ph);
   box(1.0, 0.3, 0.6, toon('#6b4a32'), [-24, 0.15, -0.65], scene);
-  const rbox = redlensBox(1.15); rbox.position.set(-23.35, 0, 0.45); rbox.rotation.y = -0.05; scene.add(rbox);
+  const rbox = redlensBox(1.15); rbox.position.set(-23.75, 0, 0.5); rbox.rotation.y = 0.04; scene.add(rbox);
   const lines = []; const lineM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7, depthWrite: false });
   for (let i = 0; i < 14; i++) { const l = mesh(new THREE.PlaneGeometry(2.2, 0.03), lineM, [0, 0, 0], scene, { ink: false, cast: false }); lines.push(l); }
 
@@ -100,7 +100,7 @@ export function build() {
     else if (f < B.feed) { const k = ramp(f, B.rival, B.feed - 1); if (k < 0.45) setCam([rx - 1.8, 1.3, 4.6], [rx + 0.5, 0.8, 0.6], 44, 0.012, f); else shotCam(f, B.rival + 0.45 * (B.feed - B.rival), B.feed - 1, [[18.2, 1.6, 5.6], [17.8, 1.15, -0.4]], [[18.2, 1.55, 5.0], [17.9, 1.2, -0.4]], 44); }
     else if (f < B.glass) { shotCam(f, B.feed, B.glass - 1, [[-22.6, 2.1, 4.6], [-24, 1.95, -0.6]], [[-23.2, 2.0, 3.8], [-24, 1.95, -0.6]], 40); }
     else if (f < B.temp) { shotCam(f, B.glass, B.temp - 1, [[-23.2, 2.0, 3.9], [-24, 1.95, -0.6]], [[-23.4, 1.95, 3.6], [-24, 1.95, -0.6]], 40); }
-    else { shotCam(f, B.temp, B.end - 1, [[-23.0, 1.55, 5.1], [-23.45, 1.3, -0.1]], [[-23.05, 1.5, 4.7], [-23.45, 1.3, -0.1]], 40); }
+    else { shotCam(f, B.temp, B.end - 1, [[-23.55, 1.6, 5.4], [-23.75, 1.3, -0.1]], [[-23.6, 1.55, 5.0], [-23.75, 1.3, -0.1]], 40); }
   } };
 }
 

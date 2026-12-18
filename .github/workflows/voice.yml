@@ -1,0 +1,25 @@
+name: voice
+# Makes the voiceover for each new script dropped in requests/ (one .txt per video) with ElevenLabs,
+# using the ELEVENLABS_API_KEY repo secret, and commits the mp3 to voices/.
+on:
+  push:
+    paths: ['requests/*.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: voice
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate missing voices
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 scripts/voice.py
+      - name: Commit
+        run: |
+          git config user.name "redlens-autopilot"
+          git config user.email "actions@users.noreply.github.com"
+          git add voices/ || true
+          git diff --cached --quiet || (git commit -m "voice: $(ls -t voices | head -1)" && git push)

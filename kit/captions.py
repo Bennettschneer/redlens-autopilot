@@ -61,7 +61,7 @@ def render_kf(ci, upto, pop):
             for hx, hy in [(x0, y0), (x1, y1)]: d.ellipse([hx - 9, hy - 9, hx + 9, hy + 9], fill=(47, 128, 255, 255))
         col = (255, 255, 255, 255) if cur else (150, 152, 158, 255)
         dy = -int(6 * pop) if cur else 0
-        d.text((x, y + dy), txt, font=f, fill=col)
+        d.text((x, y + dy), txt, font=f, fill=col, stroke_width=4, stroke_fill=(8, 9, 12, 200))
         x += wd + sp
     cache[key] = im; return im
 

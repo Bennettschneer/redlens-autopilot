@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Archivo Black";src:url(../assets/ArchivoBlack-Regular.ttf)}
+@font-face{font-family:"DM Sans";src:url(../assets/DMSans.ttf);font-weight:100 1000}
+html,body{margin:0;background:#000}canvas{width:270px;height:480px}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">import { run } from './engine.js'; run(new URLSearchParams(location.search).get('story')).catch(e => { window.err = String(e.stack || e); console.error(e); });</script>
+</body></html>

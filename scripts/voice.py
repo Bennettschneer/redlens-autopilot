@@ -1,7 +1,7 @@
 """For every requests/<name>.txt without voices/<name>.mp3, call ElevenLabs text-to-speech.
 Voice: the one whose name starts with VOICE_NAME (default "Nick - Relatable"), model eleven_v4,
 stability 0.51, similarity 0.75 (Bennett's saved settings)."""
-import json, os, pathlib, sys, urllib.request
+import json, os, pathlib, sys, urllib.error, urllib.request
 
 KEY = os.environ.get("ELEVENLABS_API_KEY")
 if not KEY:
@@ -12,8 +12,11 @@ VOICE_NAME = os.environ.get("VOICE_NAME", "Nick - Relatable")
 def call(method, path, body=None, raw=False):
     req = urllib.request.Request(API + path, method=method, headers={"xi-api-key": KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" if raw else "application/json"},
                                  data=json.dumps(body).encode() if body is not None else None)
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = r.read()
+    except urllib.error.HTTPError as e:
+        sys.exit(f"ElevenLabs {e.code}: {e.read().decode(errors='replace')[:500]}")
     return data if raw else json.loads(data)
 
 def find_voice(name):

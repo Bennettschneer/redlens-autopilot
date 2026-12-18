@@ -5,6 +5,7 @@ KIT = os.path.dirname(os.path.abspath(__file__))
 story, out, spec = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)
 story_rel = '../' + os.path.relpath(os.path.abspath(story), KIT) + '/story.js'
+ENGINE = 'studio' if 'studio' in open(os.path.join(story, 'story.js')).read()[:400] else 'engine'
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=KIT)
 H.log_message = lambda *a: None
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
@@ -19,7 +20,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 400, 'height': 600})
     pg.on('console', lambda m: m.type in ('error', 'warning') and print('PAGE', m.text[:300]))
-    pg.goto(f'http://127.0.0.1:{port}/web/index.html?story={story_rel}')
+    pg.goto(f'http://127.0.0.1:{port}/web/index.html?story={story_rel}&engine={ENGINE}')
     pg.wait_for_function('window.ready === true || window.err', timeout=120000)
     err = pg.evaluate('window.err || null')
     if err: sys.exit('ERR ' + err)

@@ -6,7 +6,7 @@ const WORDS = await (await fetch(new URL('./words.json', import.meta.url))).json
 const low = WORDS.map((w) => w.w.toLowerCase().replace(/[^a-z0-9'-]/g, ''));
 const at = (w, after = 0, off = -2) => { const i = low.indexOf(w, after); if (i < 0) throw new Error('word ' + w); return Math.max(0, Math.round(WORDS[i].s * 30) + off); };
 const iNow = low.indexOf('now');
-export const B = { now: at('now'), bevel: at('bevel'), pbr: at('pbr'), refl: at('reflections'), emis: at('emissive'), shadow: at('soft'), part: at('particles'), dof: at('depth'), bloom: at('bloom'), grade: at('color', iNow), same: at('same'), blue: at('blasting'), ten: at('keyword', low.indexOf('same')), red: at('redlens', 0, 0), temp: at('tempered') };
+export const B = { now: at('now'), bevel: at('bevel'), pbr: at('pbr'), refl: at('reflections'), emis: at('emissive'), shadow: at('soft'), part: at('particles'), dof: at('depth'), bloom: at('bloom'), grade: at('color', iNow), same: at('same'), blue: at('blasting'), ten: at('keyword', low.indexOf('same')), red: at('redlens', 0, 0), temp: at('screen', low.indexOf('redlens')) };
 B.end = Math.round(WORDS[WORDS.length - 1].e * 30) + 45; export const TOTAL = B.end;
 const STEPS = [['bevel', 'Bevel + Subdivision'], ['pbr', 'PBR Materials'], ['refl', 'Reflections'], ['emis', 'Emissive Lighting'], ['shadow', 'Soft Shadows'], ['part', 'Particles'], ['dof', 'Depth of Field'], ['bloom', 'Bloom'], ['grade', 'Color Grading']];
 
@@ -74,7 +74,7 @@ export function build() {
     // screen: off in the blockout, on at "emissive", cold and bright at "blasting blue light", then the glass lands
     const blue = f >= B.blue; if (blue !== lastBlue) { lastBlue = blue; redraw(scr, (g, w, h) => feed(g, w, h, blue)); }
     scrMesh.material.color.setScalar(1.25 * emis * (blue ? 1.15 : 1));
-    if (f >= B.ten - 4) ph.setGlass(1 - ease.in(ramp(f, B.red - 24, B.red - 2))); else ph.setGlass(null);
+    if (f >= B.ten - 4) ph.setGlass(1 - ease.in(ramp(f, Math.max(B.ten - 4, B.red - 24), B.red - 2))); else ph.setGlass(null);
     box.visible = f >= B.temp; if (box.visible) box.scale.setScalar(Math.max(0.001, Math.min(1.04, ease.back(ramp(f, B.temp, B.temp + 12)))));
     // dust
     dustM.opacity = 0.85 * part; dust.visible = part > 0;

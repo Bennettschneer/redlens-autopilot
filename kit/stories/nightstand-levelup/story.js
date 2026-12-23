@@ -67,7 +67,7 @@ export function build() {
     // lights: flat studio light for the blockout, night + lamp after "emissive"
     hemi.color.set('#ffffff'); hemi.groundColor.set('#4a4d55'); hemi.intensity = lerp(1.7, 0.18, emis); hemi.color.lerp(new THREE.Color('#4a6aa8'), emis);
     key.color.set('#ffd2a0').lerp(new THREE.Color('#ffffff'), 1 - emis); key.position.set(-1.6, 2.6, 1.2); key.target.position.set(0.1, 0.3, 0); key.target.updateMatrixWorld(); key.angle = 0.7; key.penumbra = 0.9;
-    key.intensity = lerp(28, 14, emis) + 30 * ramp(f, B.temp, B.temp + 10); key.castShadow = f >= B.shadow; key.shadow.radius = 6;
+    key.intensity = lerp(28, 14, emis) + 55 * ramp(f, B.temp, B.temp + 10); key.castShadow = f >= B.shadow; key.shadow.radius = 6;
     rim.position.set(1.6, 2.2, -1.0); rim.target.position.set(0, 0.6, 0); rim.target.updateMatrixWorld(); rim.intensity = 22 * emis; rim.color.set('#7fa6ff');
     lampLight.intensity = 9 * emis; shadeReal.emissiveIntensity = 0.55 * emis; bulb.material.color.set('#333333').lerp(new THREE.Color('#fff0d0'), emis).multiplyScalar(1 + 1.5 * emis);
     win.material.color.set('#0b1630').lerp(new THREE.Color('#1c3a78'), emis); moon.material.color.setScalar(1.4 * emis);
@@ -81,7 +81,7 @@ export function build() {
     if (part > 0) { for (let i = 0; i < ND; i++) { const [x, y, z, ph0, sp] = dseed[i]; tmp.position.set(x + Math.sin(f * 0.01 * sp + ph0) * 0.15, y + ((f * 0.0015 * sp) % 0.3) - 0.15, z + Math.cos(f * 0.008 * sp + ph0) * 0.1); tmp.scale.setScalar(0.6 + (i % 5) * 0.25); tmp.updateMatrix(); dust.setMatrixAt(i, tmp.matrix); } dust.instanceMatrix.needsUpdate = true; }
     // camera: one slow push in across all nine keywords, then settle on the phone + box
     const pk = ease.io(ramp(f, 0, B.same)), ek = ease.io(ramp(f, B.ten - 10, B.temp + 10));
-    const pos = lerp3(lerp3([0.55, 1.55, 4.9], [0.2, 1.05, 3.35], pk), [0.0, 0.95, 3.15], ek), look = lerp3(lerp3([0, 0.85, 0], [0.04, 0.68, 0], pk), [0.0, 0.62, 0.1], ek);
+    const pos = lerp3(lerp3([0.55, 1.55, 4.9], [0.2, 1.05, 3.35], pk), [0.0, 0.78, 3.35], ek), look = lerp3(lerp3([0, 0.85, 0], [0.04, 0.68, 0], pk), [0.0, 0.46, 0.2], ek);
     const sway = Math.sin(f * 0.012) * 0.06 * (1 - ek); setCam([pos[0] + sway, pos[1], pos[2]], look, 34);
     // overlays
     let step = null; STEPS.forEach(([n, label], i) => { const nxt = i < 8 ? B[STEPS[i + 1][0]] : B.same; if (f >= B[n] && f < nxt) step = { t: ramp(f, B[n], B[n] + 8), label, n: i + 1, of: 9, y: 250 }; });

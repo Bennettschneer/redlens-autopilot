@@ -97,17 +97,31 @@ function presenter(p) { // our own cartoon guy: round glasses, curly hair, orang
 
 // ---------- driver ----------
 const small = document.createElement('canvas'); small.width = W / 4; small.height = H / 4; const sctx = small.getContext('2d');
+const blur = document.createElement('canvas'); blur.width = W; blur.height = H; const bctx = blur.getContext('2d');
+function stepTitle(st) { // { t: 0..1 pop, label, n, of }: a level-up step title with a counter pill, below the captions
+  const k = clamp(st.t); if (k <= 0) return; const s = 0.7 + 0.3 * Math.min(1, ease.back(k)); ctx.save(); ctx.globalAlpha = Math.min(1, k * 3); ctx.translate(W / 2, st.y || 560); ctx.scale(s, s);
+  ctx.font = '84px "Archivo Black"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(7,8,11,.85)'; ctx.strokeText(st.label, 0, 0); ctx.fillStyle = '#ffffff'; ctx.fillText(st.label, 0, 0);
+  if (st.n) { const txt = `${st.n} / ${st.of}`; ctx.font = '700 38px "DM Sans"'; const w = ctx.measureText(txt).width + 44; ctx.fillStyle = '#2f80ff'; ctx.beginPath(); ctx.roundRect(-w / 2, 58, w, 56, 28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 88); }
+  ctx.restore(); }
 export async function run(storyPath) {
   await document.fonts.load('80px "Archivo Black"'); await document.fonts.load('600 40px "DM Sans"');
   const S = await import(storyPath); const K = await import('./studio.js'); const st = await S.build(K); await boxLoaded;
   window.TOTAL = S.TOTAL;
   window.renderFrame = (f) => {
-    const o = st.frame(f) || {}; renderer.render(scene, camera);
+    const o = st.frame(f) || {}; renderer.render(scene, camera); const fx = { bloom: 1, vignette: 1, dof: 0, grade: 0, ...(o.fx || {}) };
     ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.drawImage(glc, 0, 0);
     sctx.clearRect(0, 0, small.width, small.height); sctx.drawImage(glc, 0, 0, small.width, small.height);
-    ctx.globalCompositeOperation = 'lighter'; ctx.filter = 'blur(14px) brightness(0.5) contrast(1.7)'; ctx.drawImage(small, 0, 0, W, H); ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
-    const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.25, W / 2, H * 0.55, H * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    if (fx.dof > 0) { // depth of field: blurred frame everywhere except an elliptical focus zone
+      const fy = (fx.focusY || 0.5) * H, fr = (fx.focusR || 0.22) * H;
+      bctx.globalCompositeOperation = 'source-over'; bctx.clearRect(0, 0, W, H); bctx.filter = `blur(${(3 * fx.dof).toFixed(2)}px)`; bctx.drawImage(small, 0, 0, W / 4, H / 4, 0, 0, W, H); bctx.filter = 'none';
+      bctx.globalCompositeOperation = 'destination-out'; const m = bctx.createRadialGradient(W / 2, fy, fr * 0.55, W / 2, fy, fr * 1.25); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+      bctx.fillStyle = m; bctx.fillRect(0, 0, W, H); bctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, fx.dof); ctx.drawImage(blur, 0, 0); ctx.globalAlpha = 1; }
+    if (fx.bloom > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, fx.bloom); ctx.filter = 'blur(14px) brightness(0.5) contrast(1.7)'; ctx.drawImage(small, 0, 0, W, H); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    if (fx.grade > 0) { ctx.globalAlpha = 0.5 * fx.grade; ctx.globalCompositeOperation = 'soft-light'; const gg = ctx.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, '#1f4a7a'); gg.addColorStop(0.55, '#c8782f'); gg.addColorStop(1, '#2a1a3a'); ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    if (fx.vignette > 0) { const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.25, W / 2, H * 0.55, H * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${0.6 * fx.vignette})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
     const tg = ctx.createLinearGradient(0, 0, 0, 600); tg.addColorStop(0, 'rgba(7,8,11,.88)'); tg.addColorStop(1, 'rgba(7,8,11,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 600);
+    if (o.step) stepTitle(o.step);
     if (o.card) card(o.card); if (o.presenter) presenter({ ...o.presenter, f });
     return true; };
   window.grab = () => out.toDataURL('image/jpeg', 0.92);

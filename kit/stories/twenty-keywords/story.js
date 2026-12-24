@@ -179,7 +179,7 @@ export function build() {
     // camera path: wide, then close-ups that show off each surface keyword, then back out, then the phone + box
     const hold = (a, b, p, l) => [[B[a] + 10, p, l], [B[b] - 6, p, l]];
     const K = [[0, [-0.5, 1.55, 5.0], [0, 0.78, -0.1]], [B.procedural - 6, [-0.1, 1.12, 3.7], [0.05, 0.52, 0]],
-      ...hold('procedural', 'normal', [-0.25, 0.7, 2.0], [-0.2, 0.12, 0.2]), ...hold('normal', 'roughness', [-0.08, 0.55, 1.55], [-0.18, 0.05, 0.3]), ...hold('roughness', 'reflections', [0.22, 0.72, 1.55], [0.1, 0.46, -0.1]),
+      ...hold('procedural', 'normal', [-0.25, 0.7, 2.0], [-0.2, 0.12, 0.2]), ...hold('normal', 'roughness', [-0.08, 0.55, 1.55], [-0.18, 0.05, 0.3]), ...hold('roughness', 'reflections', [0.45, 0.42, 1.25], [0.3, 0.02, 0.15]),
       ...hold('reflections', 'glass', [0.92, 0.5, 1.85], [0.84, 0.12, 0.55]), ...hold('glass', 'emissive', [0.66, 0.42, 1.05], [0.56, 0.17, 0.06]), ...hold('emissive', 'ambient', [0.3, 1.05, 3.2], [0.12, 0.6, -0.1]),
       ...hold('ambient', 'subsurface', [0.2, 0.62, 1.9], [0.2, 0.1, 0.0]), ...hold('subsurface', 'volumetric', [-0.35, 0.82, 1.9], [-0.62, 0.55, -0.5]), ...hold('volumetric', 'caustics', [0.2, 1.15, 3.3], [0.25, 0.8, -0.3]),
       ...hold('caustics', 'depth', [0.72, 0.6, 1.35], [0.52, 0.04, 0.28]), [B.depth + 12, [0.35, 1.0, 3.0], [0.12, 0.55, -0.1]], [B.same, [0.38, 1.05, 3.25], [0.12, 0.6, -0.1]], [B.temp + 10, [0.1, 0.8, 3.7], [0.1, 0.46, 0.3]]];

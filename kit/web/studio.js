@@ -103,6 +103,24 @@ function stepTitle(st) { // { t: 0..1 pop, label, n, of }: a level-up step title
   ctx.font = '84px "Archivo Black"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(7,8,11,.85)'; ctx.strokeText(st.label, 0, 0); ctx.fillStyle = '#ffffff'; ctx.fillText(st.label, 0, 0);
   if (st.n) { const txt = `${st.n} / ${st.of}`; ctx.font = '700 38px "DM Sans"'; const w = ctx.measureText(txt).width + 44; ctx.fillStyle = '#2f80ff'; ctx.beginPath(); ctx.roundRect(-w / 2, 58, w, 56, 28); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(txt, 0, 88); }
   ctx.restore(); }
+const GRAIN = [0, 1, 2, 3].map((i) => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'); const im = g.createImageData(540, 960); let x = 1234567 + i * 7777;
+  for (let p = 0; p < im.data.length; p += 4) { x = (x * 1103515245 + 12345) & 0x7fffffff; const v = 128 + ((x >> 8) % 120) - 60; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 255; } g.putImageData(im, 0, 0); return c; });
+const caC = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; });
+function chroma(k) { // split RGB: red pushed out, blue pulled in, from the frame center
+  const snap = caC[0].getContext('2d'); snap.globalCompositeOperation = 'source-over'; snap.drawImage(ctx.canvas, 0, 0);
+  const chan = (i, col) => { const g = caC[i].getContext('2d'); g.globalCompositeOperation = 'source-over'; g.drawImage(caC[0], 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, W, H); return caC[i]; };
+  const r = chan(1, '#ff0000'); const d = 0.012 * k;
+  ctx.globalCompositeOperation = 'source-over'; const gg = chan(2, '#00ff00'); ctx.drawImage(gg, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(r, -W * d / 2, -H * d / 2, W * (1 + d), H * (1 + d));
+  const b = caC[2].getContext('2d'); b.globalCompositeOperation = 'source-over'; b.drawImage(caC[0], 0, 0); b.globalCompositeOperation = 'multiply'; b.fillStyle = '#0000ff'; b.fillRect(0, 0, W, H);
+  ctx.drawImage(caC[2], W * d / 2, H * d / 2, W * (1 - d), H * (1 - d)); ctx.globalCompositeOperation = 'source-over'; }
+function lensFlare(fl) { // { x, y in 0..1 screen, k strength }: sun glow, streak, ghosts toward the center
+  const x = fl.x * W, y = fl.y * H, k = clamp(fl.k); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const glowG = ctx.createRadialGradient(x, y, 0, x, y, 420); glowG.addColorStop(0, `rgba(255,236,200,${0.55 * k})`); glowG.addColorStop(0.25, `rgba(255,170,90,${0.22 * k})`); glowG.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = glowG; ctx.fillRect(x - 420, y - 420, 840, 840);
+  const st = ctx.createLinearGradient(0, y, W, y); st.addColorStop(0, 'rgba(255,190,140,0)'); st.addColorStop(Math.min(0.99, Math.max(0.01, fl.x)), `rgba(255,220,180,${0.35 * k})`); st.addColorStop(1, 'rgba(255,190,140,0)'); ctx.fillStyle = st; ctx.fillRect(0, y - 3, W, 6);
+  const cx = W / 2, cy = H / 2; [[0.5, 60, '120,180,255', 0.18], [0.85, 110, '255,140,200', 0.12], [1.25, 40, '150,255,200', 0.2], [1.6, 150, '255,200,120', 0.08]].forEach(([t, r, c, a]) => { const gx = x + (cx - x) * t * 1.2, gy = y + (cy - y) * t * 1.2;
+    const gr = ctx.createRadialGradient(gx, gy, r * 0.6, gx, gy, r); gr.addColorStop(0, `rgba(${c},${a * k})`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, r, 0, 6.29); ctx.fill(); });
+  ctx.restore(); }
 export async function run(storyPath) {
   await document.fonts.load('80px "Archivo Black"'); await document.fonts.load('600 40px "DM Sans"');
   const S = await import(storyPath); const K = await import('./studio.js'); const st = await S.build(K); await boxLoaded;
@@ -121,6 +139,9 @@ export async function run(storyPath) {
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     if (fx.vignette > 0) { const vg = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.25, W / 2, H * 0.55, H * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${0.6 * fx.vignette})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
     const tg = ctx.createLinearGradient(0, 0, 0, 600); tg.addColorStop(0, 'rgba(7,8,11,.88)'); tg.addColorStop(1, 'rgba(7,8,11,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 600);
+    if (fx.flare && fx.flare.k > 0) lensFlare(fx.flare);
+    if (fx.ca > 0) chroma(fx.ca);
+    if (fx.grain > 0) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = Math.min(1, fx.grain) * 0.55; ctx.drawImage(GRAIN[f % GRAIN.length], 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     if (o.step) stepTitle(o.step);
     if (o.card) card(o.card); if (o.presenter) presenter({ ...o.presenter, f });
     return true; };

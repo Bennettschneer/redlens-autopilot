@@ -35,3 +35,6 @@ Bennett switched the daily series to this format (reference: a "snow globe, 9 ke
 
 ## Posting rule (Dec 31 Bennett: "next time can u spread em out")
 - Never post a batch at once. Max 1-2 Trial Reels per day, at least ~4 hours apart. If he says "post all" for several videos, post one now and schedule the rest (send_later) spaced out over the following days, and tell him the schedule.
+
+## Sync (Dec 31: Bennett said captions were off from the audio)
+- Voices now come with voices/<slug>.align.json (ElevenLabs with-timestamps). Build words.json with `python3 align.py ../voices/<slug>.align.json words.json 1.1` (after atempo 1.1), NOT timing.py. Only fall back to timing.py if the align file is missing.

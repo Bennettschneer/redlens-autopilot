@@ -1,7 +1,8 @@
-"""For every requests/<name>.txt without voices/<name>.mp3, call ElevenLabs text-to-speech.
+"""For every requests/<name>.txt without voices/<name>.mp3, call ElevenLabs text-to-speech (with-timestamps endpoint):
+writes voices/<name>.mp3 plus voices/<name>.align.json (exact per-character timings, used for caption/visual sync).
 Voice: the one whose name starts with VOICE_NAME (default "Nick - Relatable"), model eleven_v4,
 stability 0.51, similarity 0.75 (Bennett's saved settings)."""
-import json, os, pathlib, sys, urllib.error, urllib.request
+import base64, json, os, pathlib, sys, urllib.error, urllib.request
 
 KEY = os.environ.get("ELEVENLABS_API_KEY")
 if not KEY:
@@ -35,8 +36,9 @@ for p in todo:
     for name in VOICES:
         try:
             vid = find_voice(name.strip())
-            audio = call("POST", f"/v1/text-to-speech/{vid}?output_format=mp3_44100_128",
-                         {"text": text, "model_id": "eleven_v4", "voice_settings": {"stability": 0.51, "similarity_boost": 0.75}}, raw=True)
+            res = call("POST", f"/v1/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128",
+                       {"text": text, "model_id": "eleven_v4", "voice_settings": {"stability": 0.51, "similarity_boost": 0.75}})
+            audio = base64.b64decode(res["audio_base64"]); align = res.get("alignment") or res.get("normalized_alignment")
             break
         except (RuntimeError, SystemExit) as e:
             print("voice", name, "failed:", e)
@@ -44,4 +46,5 @@ for p in todo:
         sys.exit("no voice worked")
     out = pathlib.Path("voices") / (p.stem + ".mp3"); out.write_bytes(audio)
     (pathlib.Path("voices") / (p.stem + ".voice.txt")).write_text(name.strip())
+    if align: (pathlib.Path("voices") / (p.stem + ".align.json")).write_text(json.dumps({"text": text, **align}))
     print("made", p.stem, "with", name, len(audio), "bytes")

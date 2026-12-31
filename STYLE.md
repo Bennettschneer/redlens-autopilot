@@ -32,3 +32,6 @@ Bennett switched the daily series to this format (reference: a "snow globe, 9 ke
 - The camera does close-ups that hold on whatever each keyword changes (hold() keyframes), then pulls back.
 - Ending line: "Keyword <n+1>: Redlens. Screen protector that filters blue light."
 - Dec 24 Bennett: stop opening on a phone scene. Each video needs a genuinely NEW idea/subject (holidays, events, objects people care about), with Redlens only as the payoff at the end (e.g. kit/stories/christmas-tree/: Redlens is the gift under the tree). Perf: avoid transmission materials and shadow-casting alpha instances in big scenes (renders get 4x slower).
+
+## Posting rule (Dec 31 Bennett: "next time can u spread em out")
+- Never post a batch at once. Max 1-2 Trial Reels per day, at least ~4 hours apart. If he says "post all" for several videos, post one now and schedule the rest (send_later) spaced out over the following days, and tell him the schedule.
